@@ -194,6 +194,34 @@ test('supports signup, login, private contacts, and logout', async () => {
   });
 });
 
+test('allows local HTTP cookies to be configured in production mode', async () => {
+  const originalNodeEnv = process.env.NODE_ENV;
+  const originalCookieSecure = process.env.COOKIE_SECURE;
+  process.env.NODE_ENV = 'production';
+  process.env.COOKIE_SECURE = 'false';
+
+  try {
+    await withServer(async (baseUrl) => {
+      const response = await fetch(`${baseUrl}/api/auth/signup`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Ada Lovelace',
+          email: 'ada@example.com',
+          password: 'a good long password',
+        }),
+      });
+      assert.equal(response.status, 201);
+      assert.doesNotMatch(response.headers.get('set-cookie'), /;\s*Secure(?:;|$)/);
+    });
+  } finally {
+    if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = originalNodeEnv;
+    if (originalCookieSecure === undefined) delete process.env.COOKIE_SECURE;
+    else process.env.COOKIE_SECURE = originalCookieSecure;
+  }
+});
+
 test('rejects invalid credentials and private contact requests', async () => {
   await withServer(async (baseUrl) => {
     const unauthenticated = await fetch(`${baseUrl}/api/contacts`);

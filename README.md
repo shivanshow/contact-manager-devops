@@ -6,6 +6,20 @@ A small, personal address book built with React, Express, and MySQL. Kept gives 
 
 - Node.js 20 or newer and npm.
 - MySQL 8 or newer.
+- Docker Engine with the Docker Compose plugin (for the containerized setup).
+
+## Run with Docker Compose
+
+The recommended containerized setup, its architecture, database persistence, and troubleshooting steps are documented in [DOCKER.md](./DOCKER.md). Quick start:
+
+```sh
+cp .env.example .env
+# Set MYSQL_PASSWORD and MYSQL_ROOT_PASSWORD in .env.
+docker compose build
+docker compose up -d
+```
+
+Open <http://localhost>. The API is available through the same address under `/api`; MySQL is not published to the host.
 
 ## Setup
 
@@ -38,7 +52,7 @@ GRANT CREATE, ALTER, INDEX, REFERENCES
 ### 2. Configure the server
 
 ```sh
-cp .env.example server/.env
+cp server/.env.example server/.env
 ```
 
 Edit `server/.env` and set `DB_PASSWORD` to the password created above.

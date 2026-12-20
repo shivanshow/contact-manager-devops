@@ -57,8 +57,16 @@ function readCookie(request) {
   return cookie?.slice(cookieName.length + 1) || null;
 }
 
+function cookieSecurityAttribute() {
+  if (process.env.COOKIE_SECURE === 'false') return '';
+  if (process.env.COOKIE_SECURE === 'true' || process.env.NODE_ENV === 'production') {
+    return '; Secure';
+  }
+  return '';
+}
+
 function setSessionCookie(response, token) {
-  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  const secure = cookieSecurityAttribute();
   response.setHeader(
     'Set-Cookie',
     `${cookieName}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${sessionLifetimeSeconds}${secure}`,
@@ -66,7 +74,7 @@ function setSessionCookie(response, token) {
 }
 
 function clearSessionCookie(response) {
-  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  const secure = cookieSecurityAttribute();
   response.setHeader(
     'Set-Cookie',
     `${cookieName}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure}`,

@@ -7,6 +7,7 @@ export const pool = createPool({
   user: process.env.DB_USER || 'contact_manager',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'contact_manager',
+  allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true',
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
